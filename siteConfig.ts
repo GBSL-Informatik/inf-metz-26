@@ -1,12 +1,20 @@
 // This file is never changed by teaching-dev.
 // Use it to override or extend your app configuration.
-
 import { VersionOptions } from '@docusaurus/plugin-content-docs';
-import { PluginConfig } from '@docusaurus/types';
 import type { PluginOptions as PyodidePluginOptions } from '@tdev/pyodide-code/plugin';
 import { SiteConfigProvider } from '@tdev/siteConfig/siteConfig';
 import path from 'node:path';
+import type { Pluggable } from 'unified';
 import { DevDocsNavbarItem } from './navbarItems';
+import { githubCmsConfig } from './packages/hfr/github-cms/plugin';
+import enumerateAnswersPlugin from './src/plugins/remark-enumerate-components/plugin';
+import {
+    enumerateAnswersPluginConfig,
+    enumerateAnswersPluginOptions,
+    recommendedBeforeDefaultRemarkPlugins,
+    recommendedRehypePlugins,
+    recommendedRemarkPlugins
+} from './src/siteConfig/markdownPluginConfigs';
 import {
     accountSwitcher,
     loginProfileButton,
@@ -14,8 +22,8 @@ import {
     requestTarget,
     taskStateOverview
 } from './src/siteConfig/navbarItems';
+import { brythonCodePluginConfig } from './src/siteConfig/pluginConfigs';
 import versions from './versions.json' with { type: 'json' };
-
 const SCAVENGER_API_BASE_URL = process.env.SCAVENGER_API_BASE_URL;
 const DIRECTUS_URL = process.env.DIRECTUS_URL;
 
@@ -28,14 +36,17 @@ const ADMONITION_CONFIG = {
     }
 };
 
-export const brythonCodePluginConfig: PluginConfig = [
-    require.resolve('@tdev/brython-code/plugin'),
+const enumerateAnswersWithSelfCheckPluginConfig = [
+    enumerateAnswersPlugin,
     {
-        brythonSrc: 'https://cdn.jsdelivr.net/npm/brython@3.13.2/brython.min.js',
-        brythonStdlibSrc: 'https://cdn.jsdelivr.net/npm/brython@3.13.2/brython_stdlib.js',
-        libDir: '/bry-libs/'
+        // highlight-next-line
+        componentsToEnumerate: [...enumerateAnswersPluginOptions.componentsToEnumerate, 'SelfCheckTaskState']
     }
-];
+] satisfies Pluggable;
+
+const remarkPlugins = recommendedRemarkPlugins.map((plugin) =>
+    plugin === enumerateAnswersPluginConfig ? enumerateAnswersWithSelfCheckPluginConfig : plugin
+);
 
 const VERSIONS: { [version: string]: VersionOptions } = {
     current: {
@@ -54,6 +65,13 @@ if (!process.env.DOCS_ONLY) {
 }
 
 const getSiteConfig: SiteConfigProvider = () => {
+    const cmsConfig = githubCmsConfig({
+        pages: {},
+        remarkPlugins: remarkPlugins,
+        rehypePlugins: recommendedRehypePlugins,
+        beforeDefaultRemarkPlugins: recommendedBeforeDefaultRemarkPlugins,
+        devOnly: true
+    });
     return {
         title: 'Informatik F. Metz',
         tagline: 'Informatik',
@@ -140,6 +158,10 @@ const getSiteConfig: SiteConfigProvider = () => {
             orgName: 'GBSL-Informatik',
             projectName: 'inf-metz-26'
         },
+        showEditThisPage: 'teachers',
+        showEditThisPageOptions: ['github', 'github-dev', 'cms'],
+        editThisPageCmsUrl: 'https://teaching-dev.gbsl.website/cms',
+        editThisPageCmsNewTab: true,
         tdevConfig: {
             taskStateOverview: {
                 hideTeachers: true
@@ -155,14 +177,16 @@ const getSiteConfig: SiteConfigProvider = () => {
                 DIRECTUS_URL
             })
         },
+        remarkPlugins: remarkPlugins,
         plugins: [
-            brythonCodePluginConfig,
+            brythonCodePluginConfig(),
             [
                 require.resolve('@tdev/pyodide-code/plugin'),
                 {
                     extensions: [path.join(__dirname, 'website/pyodide/clock')]
                 } satisfies PyodidePluginOptions
-            ]
+            ],
+            ...cmsConfig.plugins
         ],
         docs: {
             ...ADMONITION_CONFIG,
@@ -175,12 +199,14 @@ const getSiteConfig: SiteConfigProvider = () => {
             sidebarCollapsible: true
         },
         pages: ADMONITION_CONFIG,
+        dynamicRoutes: [...cmsConfig.dynamicRoutes],
         apiDocumentProviders: [
             require.resolve('@tdev/netpbm-graphic/register'),
             require.resolve('@tdev/text-message/register'),
             require.resolve('@tdev/pyodide-code/register'),
             require.resolve('@tdev/brython-code/register'),
-            require.resolve('@tdev/page-read-check/register')
+            require.resolve('@tdev/page-read-check/register'),
+            ...cmsConfig.apiDocumentProviders
         ]
     };
 };

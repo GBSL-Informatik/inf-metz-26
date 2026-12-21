@@ -6,9 +6,12 @@ trackedElements:
   - src: src/
     dst: src
     ignore:
-        - MDXComponents.tsx
-        - Admonition
-        - DocItem/Footer
+      - MDXComponents.tsx
+      - Admonition
+      - DocItem/Footer
+      - pages/index.tsx
+      - pages/index.module.css
+      - pages/__index.tsx
   - src: packages/tdev/
     dst: packages/tdev
     ignore:
@@ -32,12 +35,10 @@ trackedElements:
     dst: static/bry-libs
   - src: static/pyodide.sw.js
     dst: static/pyodide.sw.js
-  - src: static/tdev-artifacts/
-    dst: static/tdev-artifacts/
-    ignore:
-      - '*/**'
-  - src: src/theme/AnnouncementBar/
-    dst: src/theme/AnnouncementBar/
+  - src: packages/hfr/github-cms/
+    dst: packages/hfr/github-cms/
+  - src: packages/brr/self-check/
+    dst: packages/brr/self-check/
 watchedElements:
   - .babel.config.js
   - package.json

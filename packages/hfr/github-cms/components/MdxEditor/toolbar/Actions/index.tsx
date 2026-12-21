@@ -1,10 +1,3 @@
-import React from 'react';
-import { observer } from 'mobx-react-lite';
-import _ from 'es-toolkit/compat';
-import File from '../../../../models/File';
-import Save from './Save';
-import Popup from 'reactjs-popup';
-import Button from '@tdev-components/shared/Button';
 import {
     mdiChevronDown,
     mdiCloseCircle,
@@ -12,15 +5,26 @@ import {
     mdiContentSaveAlert,
     mdiSourceBranchPlus
 } from '@mdi/js';
-import styles from './styles.module.scss';
-import clsx from 'clsx';
-import Card from '@tdev-components/shared/Card';
-import { PopupActions } from 'reactjs-popup/dist/types';
+import Button from '@tdev-components/shared/Button';
 import { Confirm } from '@tdev-components/shared/Button/Confirm';
-import { ApiState } from '@tdev-stores/iStore';
+import Card from '@tdev-components/shared/Card';
 import { apiButtonColor, apiIcon } from '@tdev-components/utils/apiStateIcon';
-import NewBranch from '../../../Github/Branch/NewBranch';
+import useIsMobileView from '@tdev-hooks/useIsMobileView';
+import { ApiState } from '@tdev-stores/iStore';
+import clsx from 'clsx';
+import { observer } from 'mobx-react-lite';
+import React from 'react';
+import Popup from 'reactjs-popup';
+import { PopupActions } from 'reactjs-popup/dist/types';
 import { useCmsStore } from '../../../../hooks/useCmsStore';
+import File from '../../../../models/File';
+import NewBranch from '../../../Github/Branch/NewBranch';
+import Save from './Save';
+import styles from './styles.module.scss';
+
+const SMALL_SCREEN_WIDTH = 620;
+const SAVE_BUTTON_WIDTH = 82;
+const SAVE_ICON_WIDTH = 30;
 
 export interface Props {
     file: File;
@@ -29,18 +33,20 @@ export interface Props {
 
 const Actions = observer((props: Props) => {
     const cmsStore = useCmsStore();
-    const { github } = cmsStore;
+    const { backend } = cmsStore;
     const { file } = props;
-    const ref = React.useRef<PopupActions>(null);
-    const [saveState, setSaveState] = React.useState<ApiState>(ApiState.IDLE);
-    if (!github) {
+    const optionsRef = React.useRef<PopupActions>(null);
+    const newBranchRef = React.useRef<PopupActions>(null);
+    const saveState = file.apiState;
+    const isSmallScreen = useIsMobileView(SMALL_SCREEN_WIDTH);
+    if (!backend) {
         return null;
     }
     return (
         <div className={clsx(styles.actions, 'button-group')}>
-            <Save file={file} className={clsx(styles.button)} apiState={saveState} />
+            <Save file={file} className={clsx(styles.button)} apiState={saveState} iconOnly={isSmallScreen} />
             <Popup
-                ref={ref}
+                ref={optionsRef}
                 trigger={
                     <span>
                         <Button
@@ -56,7 +62,8 @@ const Actions = observer((props: Props) => {
                 keepTooltipInside="#__docusaurus"
                 position={['bottom left']}
                 arrow={false}
-                offsetX={-82}
+                // aligns the options with the left edge of the save button
+                offsetX={isSmallScreen ? -SAVE_ICON_WIDTH : -SAVE_BUTTON_WIDTH}
                 offsetY={0}
                 nested
             >
@@ -66,8 +73,9 @@ const Actions = observer((props: Props) => {
                             <Confirm
                                 text="Änderungen verwerfen"
                                 onConfirm={() => {
+                                    // close before the file is clean: a disabled popup ignores close()
+                                    optionsRef.current?.close();
                                     file.reset();
-                                    ref.current?.close();
                                     props.onNeedsRefresh?.();
                                 }}
                                 confirmText="Verwerfen?"
@@ -92,7 +100,7 @@ const Actions = observer((props: Props) => {
                                                 />
                                             </div>
                                         }
-                                        ref={ref}
+                                        ref={newBranchRef}
                                         nested
                                         modal
                                         on="click"
@@ -100,10 +108,11 @@ const Actions = observer((props: Props) => {
                                     >
                                         <NewBranch
                                             onDone={() => {
-                                                ref.current?.close();
+                                                newBranchRef.current?.close();
+                                                optionsRef.current?.close();
                                             }}
                                             onDiscard={() => {
-                                                ref.current?.close();
+                                                newBranchRef.current?.close();
                                             }}
                                             showCreatePrOption
                                             file={file}
@@ -114,6 +123,8 @@ const Actions = observer((props: Props) => {
                                     <Confirm
                                         text={`Speichern`}
                                         onConfirm={() => {
+                                            // close before the file is clean: a disabled popup ignores close()
+                                            optionsRef.current?.close();
                                             file.save();
                                         }}
                                         icon={apiIcon(mdiContentSaveAlert, saveState, true)}

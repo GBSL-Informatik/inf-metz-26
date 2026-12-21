@@ -8,7 +8,7 @@
     "private": true,
     "scripts": {
         "docusaurus": "docusaurus",
-        "start": "concurrently --raw --kill-others 'PACKAGE_SRC=packages PACKAGE_DEST=docs/Packages docusaurus start' 'sleep 1s && tsx updateSync/packageDocsSync/watch.ts --src packages --dest tdev-website/docs/packages'",
+        "start": "docusaurus start",
         "prebuild": "yarn workspace @tdev/material-sync sync && tsx updateSync/packageDocsSync/preBuild.ts --src packages --dest tdev-website/docs/packages",
         "build": "docusaurus build",
         "swizzle": "docusaurus swizzle",
@@ -45,6 +45,7 @@
         "@mdi/react": "^1.6.1",
         "@mdx-js/react": "^3.1.1",
         "@mermaid-js/layout-elk": "^1.0.1",
+        "@pierre/trees": "^1.0.0-beta.6",
         "@radial-color-picker/react-color-picker": "^4.0.1",
         "@sentry/react": "^10.64.0",
         "@sentry/webpack-plugin": "^3.3.1",
@@ -52,6 +53,7 @@
         "axios": "^1.20.0",
         "better-auth": "^1.7.11",
         "browser-image-compression": "^2.0.2",
+        "chokidar": "^3.6.0",
         "clsx": "^2.1.1",
         "docusaurus-plugin-sass": "^0.2.6",
         "dotenv": "^18.0.8",
@@ -94,8 +96,7 @@
         "sass": "^1.105.2",
         "socket.io-client": "^4.8.4",
         "typed.js": "^3.0.0",
-        "uuid": "^14.0.3",
-        "@pierre/trees": "^1.0.0-beta.6"
+        "uuid": "^14.0.3"
     },
     "devDependencies": {
         "@docusaurus/module-type-aliases": "^3.10.2",
@@ -107,12 +108,15 @@
         "@types/js-yaml": "^4.0.9",
         "@types/micromatch": "^4.0.10",
         "@types/minimist": "^1.2.5",
+        "@types/node": "^26.6.5",
         "@types/react-dom": "^19.3.0",
         "@types/react-katex": "^3.0.4",
         "@types/uuid": "^11.0.0",
         "@types/wicg-file-system-access": "^2023.10.7",
         "@vitest/coverage-v8": "^5.0.5",
         "concurrently": "^10.0.6",
+        "esbuild": "^0.28.2",
+        "fake-indexeddb": "6.2.7",
         "fs-extra": "^11.4.1",
         "prettier": "^3.9.10",
         "remark": "^15.0.1",
@@ -121,11 +125,9 @@
         "tsx": "^4.23.15",
         "typescript": "^7.0.2",
         "vfile": "^6.0.3",
+        "vite": "^8.3.0",
         "vitest": "^5.0.5",
-        "yaml-loader": "^0.9.0",
-        "@types/node": "^26.6.5",
-        "esbuild": "^0.28.2",
-        "vite": "^8.3.0"
+        "yaml-loader": "^0.9.0"
     },
     "peerDependencies": {
         "react-hook-form": "*"
