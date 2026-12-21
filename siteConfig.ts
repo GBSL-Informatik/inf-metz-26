@@ -141,7 +141,7 @@ const getSiteConfig: SiteConfigProvider = () => {
             ],
             copyright: `<a class="footer__link-item" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">
                           <img src="/img/by-nc-sa.eu.svg" alt="CC-BY-NC-SA">© ${new Date().getFullYear()} Friederike Metz</a> | Ausnahmen sind gekennzeichnet.<br/>
-                          <a class="badge badge--primary" href="https://github.com/GBSL-Informatik/inf-metz/commits/${GIT_COMMIT_SHA}">
+                          <a class="badge badge--primary" href="https://github.com/GBSL-Informatik/inf-metz-26/commits/${GIT_COMMIT_SHA}">
                             ᚶ ${GIT_COMMIT_SHA.substring(0, 7)}</a>`
         },
         onBrokenLinks: 'warn',
