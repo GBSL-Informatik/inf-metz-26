@@ -10,6 +10,8 @@ pages: []
     as: 04-Programmieren
   - material: IN-Biber/2025
     as: 05-IN-Biber-2025
+  - material: Probe
+    as: 06-Probe
 
 29Gn:
   - material: Onboarding-2025
